@@ -19,6 +19,7 @@ import argparse
 import base64
 import io
 import json
+import os
 import urllib.request
 from pathlib import Path
 
@@ -33,7 +34,8 @@ def post(url, path, req):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sim-url", default="http://127.0.0.1:8775")
+    ap.add_argument("--sim-url", default=os.environ.get("R1_SIM_URL", "http://127.0.0.1:8775"))
+    ap.add_argument("--name", default=None, help="the episode's folder name (default r1pro_s{scene}_head)")
     ap.add_argument("--scene", type=int, default=0)
     ap.add_argument("--pool", type=Path, required=True)
     ap.add_argument("--frames", type=int, default=100)
@@ -43,7 +45,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    name = f"r1pro_s{a.scene}_head"
+    name = a.name or f"r1pro_s{a.scene}_head"
     cam = "observation.images.head"
     sc = json.loads(urllib.request.urlopen(f"{a.sim_url}/scene?id={a.scene}", timeout=60).read())
     W2C, K, Wd, Hd = np.asarray(sc["w2c"]), np.asarray(sc["K"]), int(sc["width"]), int(sc["height"])

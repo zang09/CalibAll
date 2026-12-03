@@ -28,9 +28,10 @@ TORSO = [1.025, -1.45, -0.47, 0.0]
 
 def _urdf_path():
     for root in (Path(__file__).resolve().parents[3], Path.cwd()):
-        p = root / _REL / "r1pro.urdf"
-        if p.exists():
-            return p
+        for name in ("r1pro_d405.urdf", "r1pro.urdf"):          # the server's model since 2026-12-01 (D405 wrist cameras:
+            p = root / _REL / name                               # UniHeC assets/urdf/r1pro_d405 mounted), else BEHAVIOR's
+            if p.exists():
+                return p
     return None
 
 
