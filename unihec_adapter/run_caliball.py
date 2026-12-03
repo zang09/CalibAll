@@ -81,11 +81,14 @@ def main():
                     help="none: CalibAll's coarse stage (tracking point + PnP); LP/MP/HP: skip it and refine from the true "
                          "camera perturbed at that level (the benchmark's shared draw for scene/camera from the gt file)")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--seed", type=int, default=0, help="python / numpy / torch seeds")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     t_start = time.time()
 
+    import random
     import torch
+    random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed); torch.cuda.manual_seed_all(a.seed)
     from omegaconf import OmegaConf
     from PIL import Image
     from caliball.dataset.lerobot_dataset import LeRobotDataset
